@@ -34,6 +34,7 @@ struct BoardInputs {
     int containersRunning = -1;
     int kubePods = -1;
     int processes = -1;
+    double cloudMonthlyUsd = -1.0;
 };
 
 QList<BoardWidgetInfo> boardCatalog();

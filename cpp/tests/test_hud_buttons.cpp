@@ -10,6 +10,7 @@
 #include "CloudStatus.h"
 #include "FleetStatus.h"
 #include "TickBudget.h"
+#include "Sparkline.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -2049,6 +2050,16 @@ int main(int argc, char *argv[]) {
                       && texts.contains(QStringLiteral("15.0 GB"))
                       && texts.contains(QStringLiteral("1.50")),
                   "board: the tiles follow the snapshot");
+            hud.setSnapshot(boardSnap);
+            QApplication::processEvents();
+            const auto sparks = hud.findChildren<Sparkline *>(
+                QStringLiteral("ddBoardSpark"));
+            bool sparkHasSamples = false;
+            for (Sparkline *spark : sparks) {
+                sparkHasSamples = sparkHasSamples || spark->valueCount() > 0;
+            }
+            check(sparks.size() == 4 && sparkHasSamples,
+                  "board: every pin carries a sparkline fed by the tick");
             const Config savedBoard = loadConfig(cfgPath, nullptr);
             check(savedBoard.boardWidgets.size() == 4,
                   "board: the pins are written to [board] widgets");

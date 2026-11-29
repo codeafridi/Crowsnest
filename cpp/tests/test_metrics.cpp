@@ -9495,7 +9495,7 @@ int main(int argc, char *argv[]) {
     // --- My Board widget catalog -------------------------------------------
     {
         const QList<BoardWidgetInfo> catalog = boardCatalog();
-        check(catalog.size() == 13,
+        check(catalog.size() == 14,
               "board: the catalog lists every pinned widget");
         QSet<QString> ids;
         for (const BoardWidgetInfo &widget : catalog) {
@@ -9541,6 +9541,17 @@ int main(int argc, char *argv[]) {
         check(boardWidgetValue(QStringLiteral("containers"), inputs)
                   == QStringLiteral("3"),
               "board: a count widget prints the count");
+        inputs.cloudMonthlyUsd = 213.159;
+        check(boardWidgetValue(QStringLiteral("cloud_month"), inputs)
+                  == QStringLiteral("$213.16"),
+              "board: a spend widget prints the projected month");
+        check(boardPreset(QStringLiteral("spend")).contains(
+                  QStringLiteral("cloud_month")),
+              "board: the SPEND preset pins the cloud month");
+        BoardInputs noCloud;
+        check(boardWidgetValue(QStringLiteral("cloud_month"), noCloud)
+                  == QStringLiteral("--"),
+              "board: no cloud identity is a dash, not $0.00");
         BoardInputs empty;
         check(boardWidgetValue(QStringLiteral("app_cpu"), empty)
                   == QStringLiteral("--")

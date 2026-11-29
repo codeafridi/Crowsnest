@@ -907,6 +907,8 @@ private:
     QComboBox *m_boardAdd = nullptr;
     QLabel *m_boardHint = nullptr;
     QHash<QString, QLabel *> m_boardValues;
+    QHash<QString, Sparkline *> m_boardSparks;
+    QHash<QString, QList<double>> m_boardHistory;
     bool m_boardSeeded = false;
     BoardInputs m_boardInputs;
     int m_boardDockerRunning = -1;

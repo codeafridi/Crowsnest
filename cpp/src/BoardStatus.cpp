@@ -45,6 +45,8 @@ QList<BoardWidgetInfo> boardCatalog() {
         {QStringLiteral("containers"), QStringLiteral("Containers"), QString()},
         {QStringLiteral("kube_pods"), QStringLiteral("Pods"), QString()},
         {QStringLiteral("processes"), QStringLiteral("Processes"), QString()},
+        {QStringLiteral("cloud_month"), QStringLiteral("Cloud $/month"),
+         QStringLiteral("$")},
     };
 }
 
@@ -85,6 +87,10 @@ QStringList boardPreset(const QString &name) {
     if (name == QStringLiteral("containers")) {
         return {QStringLiteral("containers"), QStringLiteral("kube_pods"),
                 QStringLiteral("host_cpu"), QStringLiteral("host_mem")};
+    }
+    if (name == QStringLiteral("spend")) {
+        return {QStringLiteral("cloud_month"), QStringLiteral("host_cpu"),
+                QStringLiteral("host_mem"), QStringLiteral("net_tx")};
     }
     if (name == QStringLiteral("web")) {
         return {QStringLiteral("app_cpu"), QStringLiteral("app_mem"),
@@ -163,6 +169,12 @@ QString boardWidgetValue(const QString &id, const BoardInputs &in) {
         return in.processes >= 0 ? QString::number(in.processes)
                                  : QStringLiteral("--");
     }
+    if (id == QStringLiteral("cloud_month")) {
+        if (in.cloudMonthlyUsd < 0.0) {
+            return QStringLiteral("--");
+        }
+        return QStringLiteral("$%1").arg(in.cloudMonthlyUsd, 0, 'f', 2);
+    }
     return QStringLiteral("--");
 }
 
@@ -180,6 +192,9 @@ QString boardWidgetNote(const QString &id, const BoardInputs &in) {
     if (id == QStringLiteral("tcp_retrans")) {
         return in.tcpAvailable ? QStringLiteral("host counters")
                                : QStringLiteral("gated on this platform");
+    }
+    if (id == QStringLiteral("cloud_month")) {
+        return QStringLiteral("projected month");
     }
     return QStringLiteral("this host");
 }

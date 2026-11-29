@@ -1169,6 +1169,7 @@ void DashboardPanel::rebuildBoard() {
         return;
     }
     m_boardValues.clear();
+    m_boardSparks.clear();
     while (QLayoutItem *item = m_boardGrid->takeAt(0)) {
         if (QWidget *widget = item->widget()) {
             widget->deleteLater();
@@ -1243,6 +1244,12 @@ void DashboardPanel::rebuildBoard() {
         value->setObjectName(QStringLiteral("ddBoardValue"));
         value->setFont(displayFont(20, true));
         tileLayout->addWidget(value);
+        auto *spark = new Sparkline(tile);
+        spark->setObjectName(QStringLiteral("ddBoardSpark"));
+        spark->setFixedHeight(22);
+        spark->setValues(m_boardHistory.value(id));
+        tileLayout->addWidget(spark);
+        m_boardSparks.insert(id, spark);
         auto *note = new QLabel(tile);
         note->setObjectName(QStringLiteral("ddBoardNote"));
         note->setFont(monoFont(8));
@@ -1261,9 +1268,70 @@ void DashboardPanel::rebuildBoard() {
     }
 }
 
+namespace {
+// One number per widget for the sparkline; -1 means "no reading" and is not
+// charted, so a gated counter leaves a gap rather than a fake zero.
+double boardSample(const QString &id, const BoardInputs &in) {
+    if (id == QStringLiteral("app_cpu")) {
+        return in.appCpuValid ? in.appCpuPercent : -1.0;
+    }
+    if (id == QStringLiteral("app_mem")) {
+        return in.appRssKb > 0 ? double(in.appRssKb) / 1024.0 : -1.0;
+    }
+    if (id == QStringLiteral("host_cpu")) {
+        return in.hostAvailable ? in.hostCpuPercent : -1.0;
+    }
+    if (id == QStringLiteral("host_mem")) {
+        return in.hostAvailable && in.hostMemAvailableKb > 0
+            ? double(in.hostMemAvailableKb) / (1024.0 * 1024.0)
+            : -1.0;
+    }
+    if (id == QStringLiteral("host_load")) {
+        return in.hostAvailable ? in.hostLoad1 : -1.0;
+    }
+    if (id == QStringLiteral("net_rx")) {
+        return in.netRxPerSec / 1024.0;
+    }
+    if (id == QStringLiteral("net_tx")) {
+        return in.netTxPerSec / 1024.0;
+    }
+    if (id == QStringLiteral("disk_util")) {
+        return in.diskAvailable ? in.diskUtilPercent : -1.0;
+    }
+    if (id == QStringLiteral("tcp_retrans")) {
+        return in.tcpAvailable ? in.tcpRetransPercent : -1.0;
+    }
+    if (id == QStringLiteral("containers")) {
+        return in.containersRunning >= 0 ? in.containersRunning : -1.0;
+    }
+    if (id == QStringLiteral("kube_pods")) {
+        return in.kubePods >= 0 ? in.kubePods : -1.0;
+    }
+    if (id == QStringLiteral("processes")) {
+        return in.processes >= 0 ? in.processes : -1.0;
+    }
+    if (id == QStringLiteral("cloud_month")) {
+        return in.cloudMonthlyUsd >= 0.0 ? in.cloudMonthlyUsd : -1.0;
+    }
+    return -1.0;
+}
+} // namespace
+
 void DashboardPanel::updateBoardValues() {
     for (auto it = m_boardValues.cbegin(); it != m_boardValues.cend(); ++it) {
-        it.value()->setText(boardWidgetValue(it.key(), m_boardInputs));
+        const QString &id = it.key();
+        it.value()->setText(boardWidgetValue(id, m_boardInputs));
+        const double sample = boardSample(id, m_boardInputs);
+        if (sample >= 0.0) {
+            QList<double> &history = m_boardHistory[id];
+            history.append(sample);
+            while (history.size() > 60) {
+                history.removeFirst();
+            }
+            if (auto *spark = m_boardSparks.value(id)) {
+                spark->setValues(history);
+            }
+        }
     }
 }
 
@@ -7869,6 +7937,7 @@ void DashboardPanel::setSnapshot(const DisplaySnapshot &snapshot) {
     m_boardInputs.containersRunning = m_boardDockerRunning;
     m_boardInputs.kubePods = m_boardKubePods;
     m_boardInputs.processes = snapshot.hostProcessCount;
+    m_boardInputs.cloudMonthlyUsd = snapshot.cloud.projectedMonthlyUsd;
     updateBoardValues();
     m_integrationInputs.host = snapshot.hostAvailable;
     m_integrationInputs.focus = snapshot.focusAvailable;
