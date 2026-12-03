@@ -19,6 +19,18 @@
 
 </div>
 
+## New features to be added
+
+Planned, not shipped yet:
+
+- A read-only web view for the LAN, off by default and token-guarded, so you can check the box from a phone.
+- Custom metric tiles on MY BOARD: pin any DogStatsD metric next to host values.
+- A CPU sparkline on the strip that opens the 24-hour rewind.
+- Alert presets for ntfy, Telegram and Slack, with a test send.
+- One-command installs through Homebrew, Scoop and winget.
+- Signed and notarized macOS and Windows builds.
+- Managed relay hosting with a 14-day trial (needs a domain, a server and SMTP).
+
 > [!NOTE]
 > Crowsnest reads the machine it runs on. No account, no cloud dependency, no
 > telemetry service. The only traffic is what you switch on and can name.
