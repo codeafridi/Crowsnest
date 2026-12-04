@@ -126,16 +126,17 @@ Nothing starts by itself: the installer leaves the HUD stopped, and
 
 ## Capabilities
 
-The console has 34 pages, in rail order: Overview, Metrics, Alerts, Incidents,
+The console has 35 pages, in rail order: Overview, Metrics, Alerts, Incidents,
 SLO, Processes, Memory, Disks, GPU, Sensors, Host, Network, Network Path,
 Containers, Kubernetes, Services, Logs, Errors, Dependencies, Software,
-Endpoints, Synthetic, Instrumentation, Traces, Profiles, Databases, Security,
-History, Timeline, Cost, Cloud, Fleet, Team, Settings.
+Endpoints, Synthetic, Instrumentation, Integrations, Traces, Profiles,
+Databases, Security, History, Timeline, Cost, Cloud, Fleet, Team, Settings.
 
 <table>
 <tr><th align="left">Area</th><th align="left">What it shows</th><th align="left">Linux</th><th align="left">macOS</th><th align="left">Windows</th></tr>
 <tr><td><b>Focus strip</b></td><td>The app in front with its PID, CPU, memory, threads, file descriptors and context switches, plus the runtime it is written in</td><td>yes</td><td>yes</td><td>yes</td></tr>
-<tr><td><b>Overview</b></td><td>Host and app history on one page, with a tick on the chart for every alert, restart and change</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><b>Overview</b></td><td>Host and app history on one page, with a tick on the chart for every alert, restart and change, and a MY BOARD of pinned widgets with sparklines</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><b>Integrations</b></td><td>Every source this build can read, its live or ready or gated state, and a first-run checklist that can be dismissed and restored</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td><b>Processes</b></td><td>Per process CPU, memory, sockets, listening ports, block I/O and the verbs that act on them</td><td>yes</td><td>partial</td><td>partial</td></tr>
 <tr><td><b>Kernel depth</b></td><td>Per connection TCP diagnostics, kernel limit pressure, cgroup peaks and OOM counts, PSI, namespaces</td><td>yes</td><td>gated</td><td>partial</td></tr>
 <tr><td><b>Containers</b></td><td>Docker state, CPU, memory, network, block I/O and start, stop, restart</td><td>yes</td><td>yes</td><td>yes</td></tr>
@@ -149,7 +150,8 @@ History, Timeline, Cost, Cloud, Fleet, Team, Settings.
 <tr><td><b>History and timeline</b></td><td>A bounded ring you can rewind, one stream of every change, CSV and JSON export</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td><b>Cost and cloud</b></td><td>Cluster cost model and right sizing, cloud identity, the whole account with per instance detail (one or several AWS profiles, each row naming its account, desired vs actual Auto Scaling capacity, a required-tag audit), billed spend with the per-team split</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td><b>Fleet</b></td><td>Several machines polling each other, or agentless over ssh, with <code>role</code>/<code>env</code>/<code>team</code> labels you author, a filter that scopes the tiles, and the same labels on the scrape</td><td>yes</td><td>yes</td><td>yes</td></tr>
-<tr><td><b>Team</b></td><td>The relay's fleet and incident queue, read with the machine's own token, with acknowledge, close and silence from the HUD</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><b>Team</b></td><td>The relay's fleet and incident queue, read with the machine's own token, with acknowledge, close and silence from the HUD, and a preview of the workspace's public status page</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><b>Identity</b></td><td>A machine name and labels you author in Settings, used on the fleet page and in the next relay report</td><td>yes</td><td>yes</td><td>yes</td></tr>
 </table>
 
 Live means the card is real on that platform. Partial means some collectors or
@@ -165,6 +167,13 @@ card and every gate.
 **The strip is the front door.** It names the app you are in, what it costs and
 whether containers or Kubernetes need attention, and it never takes focus. One
 click opens the console at the last place you left it.
+
+**MY BOARD is the part you choose.** Pin the readings you check first, from a
+fixed catalogue of real measurements: app and host CPU, memory, load, network,
+disk, containers, pods, processes and cloud spend. Every tile carries a small
+sparkline, a missing reading stays a dash rather than a zero, and HOST,
+CONTAINERS, WEB and SPEND presets fill the board in one press. The pins and
+their order survive a restart.
 
 <img src="docs/shots/timeline.webp" alt="Timeline page listing alerts, restarts, container and file events" width="1000" />
 
